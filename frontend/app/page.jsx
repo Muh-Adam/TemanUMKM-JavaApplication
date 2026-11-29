@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { angka, kirim, rp, useLokal } from './lib';
-import { Baris, Isian, Nota } from './ui';
+import { Baris, Isian, Nota, NotaKosong } from './ui';
 import Kas from './Kas';
 import Pegawai from './Pegawai';
 import Simpanan from './Simpanan';
@@ -38,24 +38,38 @@ function PengaturanServer() {
     try { localStorage.setItem('apiUrl', alamat.trim()); setTersimpan(true); } catch {}
   }
   return (
-    <details className="server">
-      <summary>Alamat server (untuk aplikasi HP)</summary>
+    <details className="tu-server">
+      <summary>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="7" rx="2" />
+          <rect x="2" y="14" width="20" height="7" rx="2" />
+          <path d="M6 6.5h.01M6 17.5h.01" />
+        </svg>
+        <span>Alamat server (untuk aplikasi HP)</span>
+      </summary>
       <form onSubmit={simpan}>
         <Isian label="Contoh: http://192.168.1.10:8080" value={alamat} onChange={(e) => { setAlamat(e.target.value); setTersimpan(false); }} placeholder="http://IP-LAPTOP:8080" />
-        <button className="tambah">Simpan</button>
-        {tersimpan && <span> Tersimpan.</span>}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button className="tu-btn-dashed">Simpan</button>
+          {tersimpan && <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--profit)' }}>Tersimpan.</span>}
+        </div>
       </form>
     </details>
   );
 }
 
-function Daftar({ judul, bantuan, kunci, form, ubah, tambah, hapus, kolom }) {
+function Daftar({ judul, bantuan, kunci, colsClass, form, ubah, tambah, hapus, kolom }) {
   return (
-    <fieldset className="bagian">
-      <legend>{judul}</legend>
-      <p className="bantuan">{bantuan}</p>
+    <fieldset className="tu-card">
+      <div className="tu-card-head">
+        <legend className="tu-legend">
+          {judul}
+          <span className="tu-badge-count">{form[kunci].length}</span>
+        </legend>
+      </div>
+      <p className="tu-help">{bantuan}</p>
       {form[kunci].map((r, i) => (
-        <div className="baris" key={i}>
+        <div className={`tu-item-row ${colsClass}`} key={i}>
           {kolom.map(([f, label, tipe]) => (
             <Isian
               key={f}
@@ -67,13 +81,13 @@ function Daftar({ judul, bantuan, kunci, form, ubah, tambah, hapus, kolom }) {
               onChange={(e) => ubah(kunci, i, f, e.target.value)}
             />
           ))}
-          <button type="button" className="hapus" onClick={() => hapus(kunci, i)} aria-label={`Hapus baris ${i + 1} dari ${judul}`}>
+          <button type="button" className="tu-btn-danger" onClick={() => hapus(kunci, i)} aria-label={`Hapus baris ${i + 1} dari ${judul}`}>
             Hapus
           </button>
         </div>
       ))}
-      <button type="button" className="tambah" onClick={() => tambah(kunci)}>
-        Tambah {judul.toLowerCase()}
+      <button type="button" className="tu-btn-dashed" onClick={() => tambah(kunci)}>
+        + Tambah {judul.toLowerCase()}
       </button>
     </fieldset>
   );
@@ -172,121 +186,148 @@ export default function Home() {
   }
 
   return (
-    <main>
-      <header>
-        <h1>TemanUMKM</h1>
-        <p>Berapa modal sebenarnya satu porsi daganganmu, dan berapa harga jual yang aman?</p>
-        <nav aria-label="Menu">
-          <button className={tab === 'hpp' ? 'aktif' : ''} onClick={() => { setTab('hpp'); setGalat(''); }}>Hitung modal per porsi</button>
-          <button className={tab === 'sim' ? 'aktif' : ''} onClick={() => { setTab('sim'); setGalat(''); }}>Untung rugi sebulan</button>
-          <button className={tab === 'kas' ? 'aktif' : ''} onClick={() => { setTab('kas'); setGalat(''); }}>Buku kas</button>
-          <button className={tab === 'pegawai' ? 'aktif' : ''} onClick={() => { setTab('pegawai'); setGalat(''); }}>Pegawai</button>
-          <button className={tab === 'simpanan' ? 'aktif' : ''} onClick={() => { setTab('simpanan'); setGalat(''); }}>Simpanan</button>
-        </nav>
+    <div>
+      <header className="tu-topbar">
+        <div className="tu-topbar-inner">
+          <div className="tu-brand-row">
+            <span className="tu-brand-mark" aria-hidden="true">TU</span>
+            <div>
+              <h1 className="tu-title">TemanUMKM</h1>
+              <p className="tu-subtitle">Berapa modal sebenarnya satu porsi daganganmu, dan berapa harga jual yang aman?</p>
+            </div>
+          </div>
+        </div>
       </header>
 
-      {galat && <p className="galat" role="alert">{galat}</p>}
+      <div className="tu-nav-wrap">
+        <nav className="tu-nav" aria-label="Menu">
+          <button className={`tu-nav-btn${tab === 'hpp' ? ' aktif' : ''}`} onClick={() => { setTab('hpp'); setGalat(''); }}>Hitung modal per porsi</button>
+          <button className={`tu-nav-btn${tab === 'sim' ? ' aktif' : ''}`} onClick={() => { setTab('sim'); setGalat(''); }}>Untung rugi sebulan</button>
+          <button className={`tu-nav-btn${tab === 'kas' ? ' aktif' : ''}`} onClick={() => { setTab('kas'); setGalat(''); }}>Buku kas</button>
+          <button className={`tu-nav-btn${tab === 'pegawai' ? ' aktif' : ''}`} onClick={() => { setTab('pegawai'); setGalat(''); }}>Pegawai</button>
+          <button className={`tu-nav-btn${tab === 'simpanan' ? ' aktif' : ''}`} onClick={() => { setTab('simpanan'); setGalat(''); }}>Simpanan</button>
+        </nav>
+      </div>
 
-      {tab === 'hpp' ? (
-        <div className="dua">
-          <form onSubmit={hitung}>
-            <div className="baris atas">
-              <Isian label="Nama produk" value={form.namaProduk} onChange={(e) => set('namaProduk', e.target.value)} />
-              <Isian label="Jadi berapa porsi per sekali produksi?" type="number" inputMode="numeric" min="1" value={form.jumlahPorsi} onChange={(e) => set('jumlahPorsi', e.target.value)} />
+      <main className="tu-main">
+        {galat && <p className="tu-alert" role="alert">{galat}</p>}
+
+        {tab === 'hpp' ? (
+          <div className="tu-grid-two">
+            <form className="tu-stack" onSubmit={hitung}>
+              <fieldset className="tu-card">
+                <div className="tu-card-head">
+                  <legend className="tu-legend">Informasi produk</legend>
+                </div>
+                <p className="tu-help">Tentukan nama dagangan dan jumlah porsi yang dihasilkan dalam sekali produksi.</p>
+                <div className="tu-fields-2">
+                  <Isian label="Nama produk" value={form.namaProduk} onChange={(e) => set('namaProduk', e.target.value)} />
+                  <Isian label="Jadi berapa porsi per sekali produksi?" type="number" inputMode="numeric" min="1" value={form.jumlahPorsi} onChange={(e) => set('jumlahPorsi', e.target.value)} />
+                </div>
+              </fieldset>
+
+              <Daftar judul="Bahan" bantuan="Isi harga dan jumlah beli di kemasan, lalu berapa yang terpakai. Biaya terpakai dihitung otomatis." kunci="bahan" colsClass="cols-4" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
+                kolom={[['nama', 'Nama bahan', 'text'], ['hargaBeli', 'Harga beli (Rp)', 'number'], ['jumlahBeli', 'Isi kemasan', 'number'], ['jumlahPakai', 'Terpakai', 'number']]} />
+              <Daftar judul="Tenaga" bantuan="Gaji sendiri juga dihitung, supaya kerjamu tidak gratis." kunci="tenaga" colsClass="cols-3" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
+                kolom={[['nama', 'Pekerjaan', 'text'], ['jam', 'Jam', 'number'], ['tarifPerJam', 'Upah per jam (Rp)', 'number']]} />
+              <Daftar judul="Biaya lain" bantuan="Gas, listrik, kemasan, ongkos antar untuk satu kali produksi." kunci="overhead" colsClass="cols-2" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
+                kolom={[['nama', 'Nama biaya', 'text'], ['nominal', 'Nominal (Rp)', 'number']]} />
+
+              <fieldset className="tu-card">
+                <div className="tu-card-head">
+                  <legend className="tu-legend">Cara menentukan harga jual</legend>
+                </div>
+                <div className="tu-fields-2" style={{ marginTop: 10 }}>
+                  <label className="tu-field">
+                    <span>Hitung untung dengan</span>
+                    <select value={form.jenis} onChange={(e) => set('jenis', e.target.value)}>
+                      <option value="MARGIN">Persen dari harga jual</option>
+                      <option value="MARKUP">Rupiah tetap per porsi</option>
+                    </select>
+                  </label>
+                  <Isian label={form.jenis === 'MARGIN' ? 'Untung (%)' : 'Untung per porsi (Rp)'} type="number" inputMode="decimal" min="0" value={form.nilai} onChange={(e) => set('nilai', e.target.value)} />
+                </div>
+              </fieldset>
+
+              <button className="tu-btn-primary" disabled={loading}>{loading ? 'Menghitung…' : 'Hitung modal dan harga jual'}</button>
+            </form>
+
+            <div className="tu-sticky">
+              {hasil ? (
+                <Nota judul={hasil.namaProduk} kicker="Nota Modal & Harga Jual">
+                  {hasil.rincian.map((r, i) => <Baris key={i} k={`${r.nama} (${r.jenis.toLowerCase()})`} v={rp(r.biaya)} kecil />)}
+                  <hr />
+                  <Baris k="Total sekali produksi" v={rp(hasil.totalBiaya)} />
+                  <Baris k="Modal per porsi (HPP)" v={rp(hasil.hppPerPorsi)} tebal />
+                  <hr />
+                  <Baris k={hasil.strategi} v={rp(hasil.hargaJual)} kecil />
+                  <Baris k="Harga jual, dibulatkan" v={rp(hasil.hargaJualBulat)} tebal />
+                  <Baris k="Untung per porsi" v={rp(hasil.labaPerPorsi)} />
+                  <Baris k="Untung dari harga jual" v={hasil.marginAktual.toFixed(1) + '%'} kecil />
+                  <div className="tu-nota-actions">
+                    <button className="tu-btn-secondary" onClick={keSimulasi}>Pakai angka ini untuk simulasi bulanan</button>
+                    <button className="tu-btn-secondary" onClick={simpanProduk} disabled={tersimpan}>{tersimpan ? 'Produk tersimpan' : 'Simpan produk ini'}</button>
+                  </div>
+                </Nota>
+              ) : (
+                <NotaKosong>Isi data di sebelah, lalu tekan <b>Hitung</b>. Hasilnya muncul di sini seperti nota.</NotaKosong>
+              )}
             </div>
-
-            <Daftar judul="Bahan" bantuan="Isi harga dan jumlah beli di kemasan, lalu berapa yang terpakai. Biaya terpakai dihitung otomatis." kunci="bahan" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
-              kolom={[['nama', 'Nama bahan', 'text'], ['hargaBeli', 'Harga beli (Rp)', 'number'], ['jumlahBeli', 'Isi kemasan', 'number'], ['jumlahPakai', 'Terpakai', 'number']]} />
-            <Daftar judul="Tenaga" bantuan="Gaji sendiri juga dihitung, supaya kerjamu tidak gratis." kunci="tenaga" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
-              kolom={[['nama', 'Pekerjaan', 'text'], ['jam', 'Jam', 'number'], ['tarifPerJam', 'Upah per jam (Rp)', 'number']]} />
-            <Daftar judul="Biaya lain" bantuan="Gas, listrik, kemasan, ongkos antar untuk satu kali produksi." kunci="overhead" form={form} ubah={ubah} tambah={tambah} hapus={hapus}
-              kolom={[['nama', 'Nama biaya', 'text'], ['nominal', 'Nominal (Rp)', 'number']]} />
-
-            <fieldset className="bagian">
-              <legend>Cara menentukan harga jual</legend>
-              <div className="baris atas">
-                <label className="isian">
-                  <span>Hitung untung dengan</span>
-                  <select value={form.jenis} onChange={(e) => set('jenis', e.target.value)}>
-                    <option value="MARGIN">Persen dari harga jual</option>
-                    <option value="MARKUP">Rupiah tetap per porsi</option>
-                  </select>
-                </label>
-                <Isian label={form.jenis === 'MARGIN' ? 'Untung (%)' : 'Untung per porsi (Rp)'} type="number" inputMode="decimal" min="0" value={form.nilai} onChange={(e) => set('nilai', e.target.value)} />
-              </div>
-            </fieldset>
-
-            <button className="utama" disabled={loading}>{loading ? 'Menghitung…' : 'Hitung modal dan harga jual'}</button>
-          </form>
-
-          <div className="samping">
-            {hasil ? (
-              <Nota judul={hasil.namaProduk}>
-                {hasil.rincian.map((r, i) => <Baris key={i} k={`${r.nama} (${r.jenis.toLowerCase()})`} v={rp(r.biaya)} kecil />)}
-                <hr />
-                <Baris k="Total sekali produksi" v={rp(hasil.totalBiaya)} />
-                <Baris k="Modal per porsi (HPP)" v={rp(hasil.hppPerPorsi)} tebal />
-                <hr />
-                <Baris k={hasil.strategi} v={rp(hasil.hargaJual)} kecil />
-                <Baris k="Harga jual, dibulatkan" v={rp(hasil.hargaJualBulat)} tebal />
-                <Baris k="Untung per porsi" v={rp(hasil.labaPerPorsi)} />
-                <Baris k="Untung dari harga jual" v={hasil.marginAktual.toFixed(1) + '%'} kecil />
-                <button className="utama kedua" onClick={keSimulasi}>Pakai angka ini untuk simulasi bulanan</button>
-                <button className="utama kedua" onClick={simpanProduk} disabled={tersimpan}>{tersimpan ? 'Produk tersimpan' : 'Simpan produk ini'}</button>
-              </Nota>
-            ) : (
-              <p className="kosong">Isi data di sebelah, lalu tekan <b>Hitung</b>. Hasilnya muncul di sini seperti nota.</p>
-            )}
           </div>
-        </div>
-      ) : tab === 'sim' ? (
-        <div className="dua">
-          <form onSubmit={simulasikan}>
-            <fieldset className="bagian">
-              <legend>Angka usahamu</legend>
-              <div className="baris atas">
-                <Isian label="Modal per porsi (Rp)" type="number" inputMode="decimal" min="0" value={sim.hppPerPorsi} onChange={(e) => setSim({ ...sim, hppPerPorsi: e.target.value })} />
-                <Isian label="Harga jual per porsi (Rp)" type="number" inputMode="decimal" min="0" value={sim.hargaJual} onChange={(e) => setSim({ ...sim, hargaJual: e.target.value })} />
-                <Isian label="Porsi terjual sebulan" type="number" inputMode="numeric" min="0" value={sim.terjualPerBulan} onChange={(e) => setSim({ ...sim, terjualPerBulan: e.target.value })} />
-                <Isian label="Biaya tetap sebulan (sewa, listrik, dll, Rp)" type="number" inputMode="decimal" min="0" value={sim.biayaTetapBulanan} onChange={(e) => setSim({ ...sim, biayaTetapBulanan: e.target.value })} />
-                <Isian label="Gaji pegawai sebulan (Rp)" type="number" inputMode="decimal" min="0" value={sim.gajiPegawai} onChange={(e) => setSim({ ...sim, gajiPegawai: e.target.value })} placeholder="isi dari tab Pegawai" />
-              </div>
-            </fieldset>
-            <button className="utama" disabled={loading}>{loading ? 'Menghitung…' : 'Simulasikan sebulan'}</button>
-          </form>
+        ) : tab === 'sim' ? (
+          <div className="tu-grid-two">
+            <form className="tu-stack" onSubmit={simulasikan}>
+              <fieldset className="tu-card">
+                <div className="tu-card-head">
+                  <legend className="tu-legend">Angka usahamu</legend>
+                </div>
+                <p className="tu-help">Perkirakan omzet, modal produksi, biaya tetap, dan titik balik modal selama satu bulan.</p>
+                <div className="tu-fields-2">
+                  <Isian label="Modal per porsi (Rp)" type="number" inputMode="decimal" min="0" value={sim.hppPerPorsi} onChange={(e) => setSim({ ...sim, hppPerPorsi: e.target.value })} />
+                  <Isian label="Harga jual per porsi (Rp)" type="number" inputMode="decimal" min="0" value={sim.hargaJual} onChange={(e) => setSim({ ...sim, hargaJual: e.target.value })} />
+                  <Isian label="Porsi terjual sebulan" type="number" inputMode="numeric" min="0" value={sim.terjualPerBulan} onChange={(e) => setSim({ ...sim, terjualPerBulan: e.target.value })} />
+                  <Isian label="Biaya tetap sebulan (sewa, listrik, dll, Rp)" type="number" inputMode="decimal" min="0" value={sim.biayaTetapBulanan} onChange={(e) => setSim({ ...sim, biayaTetapBulanan: e.target.value })} />
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <Isian label="Gaji pegawai sebulan (Rp)" type="number" inputMode="decimal" min="0" value={sim.gajiPegawai} onChange={(e) => setSim({ ...sim, gajiPegawai: e.target.value })} placeholder="isi dari tab Pegawai" />
+                  </div>
+                </div>
+              </fieldset>
+              <button className="tu-btn-primary" disabled={loading}>{loading ? 'Menghitung…' : 'Simulasikan sebulan'}</button>
+            </form>
 
-          <div className="samping">
-            {hasilSim ? (
-              <Nota judul="Rekap sebulan" stempel={hasilSim.status}>
-                <Baris k="Uang masuk" v={rp(hasilSim.pendapatan)} />
-                <Baris k="Modal produksi" v={rp(hasilSim.modalProduksi)} />
-                <Baris k="Untung sebelum biaya tetap" v={rp(hasilSim.labaKotor)} />
-                <Baris k="Biaya tetap" v={rp(hasilSim.biayaTetap)} />
-                <hr />
-                <Baris k="Untung bersih" v={rp(hasilSim.labaBersih)} tebal />
-                <Baris
-                  k="Balik modal mulai"
-                  v={hasilSim.titikImpasPorsi == null ? 'tidak tercapai' : `porsi ke-${hasilSim.titikImpasPorsi.toLocaleString('id-ID')}`}
-                  kecil
-                />
-                {hasilSim.titikImpasPorsi == null && <p className="catatan">Harga jual belum di atas modal per porsi, jadi makin banyak terjual makin rugi. Naikkan harga atau turunkan modal.</p>}
-              </Nota>
-            ) : (
-              <p className="kosong">Masukkan angka usaha, lalu tekan <b>Simulasikan</b>. Bisa juga dimulai dari tab hitung modal.</p>
-            )}
+            <div className="tu-sticky">
+              {hasilSim ? (
+                <Nota judul="Rekap sebulan" kicker="Simulasi Usaha" stempel={hasilSim.status}>
+                  <Baris k="Uang masuk" v={rp(hasilSim.pendapatan)} />
+                  <Baris k="Modal produksi" v={rp(hasilSim.modalProduksi)} />
+                  <Baris k="Untung sebelum biaya tetap" v={rp(hasilSim.labaKotor)} />
+                  <Baris k="Biaya tetap" v={rp(hasilSim.biayaTetap)} />
+                  <hr />
+                  <Baris k="Untung bersih" v={rp(hasilSim.labaBersih)} tebal />
+                  <Baris
+                    k="Balik modal mulai"
+                    v={hasilSim.titikImpasPorsi == null ? 'tidak tercapai' : `porsi ke-${hasilSim.titikImpasPorsi.toLocaleString('id-ID')}`}
+                    kecil
+                  />
+                  {hasilSim.titikImpasPorsi == null && <p className="tu-nota-warn">Harga jual belum di atas modal per porsi, jadi makin banyak terjual makin rugi. Naikkan harga atau turunkan modal.</p>}
+                </Nota>
+              ) : (
+                <NotaKosong>Masukkan angka usaha, lalu tekan <b>Simulasikan</b>. Bisa juga dimulai dari tab hitung modal.</NotaKosong>
+              )}
+            </div>
           </div>
-        </div>
-      ) : tab === 'kas' ? (
-        <Kas kas={kas} setKas={setKas} />
-      ) : tab === 'pegawai' ? (
-        <Pegawai pegawai={pegawai} setPegawai={setPegawai} pakaiGaji={pakaiGaji} />
-      ) : (
-        <Simpanan produk={produk} setProduk={setProduk} riwayat={riwayat} setRiwayat={setRiwayat} pegawai={pegawai} kas={kas} buka={bukaProduk} />
-      )}
+        ) : tab === 'kas' ? (
+          <Kas kas={kas} setKas={setKas} />
+        ) : tab === 'pegawai' ? (
+          <Pegawai pegawai={pegawai} setPegawai={setPegawai} pakaiGaji={pakaiGaji} />
+        ) : (
+          <Simpanan produk={produk} setProduk={setProduk} riwayat={riwayat} setRiwayat={setRiwayat} pegawai={pegawai} kas={kas} buka={bukaProduk} />
+        )}
 
-      <PengaturanServer />
+        <PengaturanServer />
 
-      <footer>Mendukung SDG 8: pekerjaan layak dan pertumbuhan ekonomi. Harga yang sehat membuat usaha kecil bertahan.</footer>
-    </main>
+        <footer className="tu-footer">Mendukung SDG 8: pekerjaan layak dan pertumbuhan ekonomi. Harga yang sehat membuat usaha kecil bertahan.</footer>
+      </main>
+    </div>
   );
 }

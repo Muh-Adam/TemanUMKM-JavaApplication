@@ -27,44 +27,64 @@ export default function Simpanan({ produk, setProduk, riwayat, setRiwayat, pegaw
   }
 
   return (
-    <div className="satu">
-      {galat && <p className="galat" role="alert">{galat}</p>}
+    <div className="tu-single">
+      {galat && <p className="tu-alert" role="alert">{galat}</p>}
 
-      <fieldset className="bagian">
-        <legend>Produk tersimpan ({produk.length})</legend>
-        {produk.length === 0 && <p className="bantuan">Belum ada. Hitung sebuah produk, lalu tekan <b>Simpan produk ini</b>.</p>}
-        <ul className="daftar">
-          {produk.map((p) => (
-            <li key={p.id}>
-              <span><b>{p.nama}</b><small>Modal {rp(p.hasil.hppPerPorsi)} · jual {rp(p.hasil.hargaJualBulat)} · untung {rp(p.hasil.labaPerPorsi)}/porsi</small></span>
-              <span className="aksi">
-                <button type="button" className="tambah" onClick={() => buka(p)}>Buka</button>
-                <button type="button" className="hapus" onClick={() => setProduk((l) => l.filter((x) => x.id !== p.id))} aria-label={`Hapus ${p.nama}`}>Hapus</button>
-              </span>
-            </li>
-          ))}
-        </ul>
+      <fieldset className="tu-card">
+        <div className="tu-card-head">
+          <legend className="tu-legend">
+            Produk tersimpan
+            <span className="tu-badge-count">{produk.length}</span>
+          </legend>
+        </div>
+        {produk.length === 0 && <p className="tu-help" style={{ marginBottom: 0 }}>Belum ada. Hitung sebuah produk, lalu tekan <b>Simpan produk ini</b>.</p>}
+        {produk.length > 0 && (
+          <ul className="tu-list">
+            {produk.map((p) => (
+              <li key={p.id}>
+                <span className="tu-list-meta"><b>{p.nama}</b><small>Modal {rp(p.hasil.hppPerPorsi)} · jual {rp(p.hasil.hargaJualBulat)} · untung {rp(p.hasil.labaPerPorsi)}/porsi</small></span>
+                <span className="tu-list-actions">
+                  <button type="button" className="tu-btn-dashed" onClick={() => buka(p)}>Buka</button>
+                  <button type="button" className="tu-btn-danger" onClick={() => setProduk((l) => l.filter((x) => x.id !== p.id))} aria-label={`Hapus ${p.nama}`}>Hapus</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </fieldset>
 
-      <fieldset className="bagian">
-        <legend>Riwayat perhitungan</legend>
-        {riwayat.length === 0 && <p className="bantuan">Setiap kali kamu menekan Hitung, catatannya muncul di sini (maksimal 50 terakhir).</p>}
-        <ul className="daftar">
-          {riwayat.slice(0, 20).map((r) => (
-            <li key={r.id}>
-              <span><b>{r.namaProduk}</b><small>{r.waktu}</small></span>
-              <span className="angka">Modal {rp(r.hppPerPorsi)}<br />Jual {rp(r.hargaJual)}</span>
-            </li>
-          ))}
-        </ul>
-        {riwayat.length > 0 && <button type="button" className="hapus" onClick={() => setRiwayat([])}>Hapus semua riwayat</button>}
+      <fieldset className="tu-card">
+        <div className="tu-card-head">
+          <legend className="tu-legend">
+            Riwayat perhitungan
+            <span className="tu-badge-count">{riwayat.length}</span>
+          </legend>
+        </div>
+        {riwayat.length === 0 && <p className="tu-help" style={{ marginBottom: 0 }}>Setiap kali kamu menekan Hitung, catatannya muncul di sini (maksimal 50 terakhir).</p>}
+        {riwayat.length > 0 && (
+          <>
+            <ul className="tu-list">
+              {riwayat.slice(0, 20).map((r) => (
+                <li key={r.id}>
+                  <span className="tu-list-meta"><b>{r.namaProduk}</b><small>{r.waktu}</small></span>
+                  <span className="tu-amount-stack">Modal {rp(r.hppPerPorsi)}<br /><strong>Jual {rp(r.hargaJual)}</strong></span>
+                </li>
+              ))}
+            </ul>
+            <div style={{ marginTop: 12 }}>
+              <button type="button" className="tu-btn-danger" onClick={() => setRiwayat([])}>Hapus semua riwayat</button>
+            </div>
+          </>
+        )}
       </fieldset>
 
-      <fieldset className="bagian">
-        <legend>Ekspor ke Excel</legend>
-        <p className="bantuan">Berisi 5 lembar: Produk, Rincian biaya, Pegawai, Riwayat, dan Kas. Di HP, file dibuka lewat menu Bagikan sehingga bisa disimpan atau dikirim lewat WhatsApp.</p>
-        <button className="utama" onClick={unduh} disabled={loading}>{loading ? 'Membuat file…' : 'Unduh Excel (.xlsx)'}</button>
-        {info && <p role="status">{info}</p>}
+      <fieldset className="tu-card">
+        <div className="tu-card-head">
+          <legend className="tu-legend">Ekspor ke Excel</legend>
+        </div>
+        <p className="tu-help">Berisi 5 lembar: Produk, Rincian biaya, Pegawai, Riwayat, dan Kas. Di HP, file dibuka lewat menu Bagikan sehingga bisa disimpan atau dikirim lewat WhatsApp.</p>
+        <button className="tu-btn-primary" onClick={unduh} disabled={loading}>{loading ? 'Membuat file…' : 'Unduh Excel (.xlsx)'}</button>
+        {info && <p className="tu-status-ok" role="status">{info}</p>}
       </fieldset>
     </div>
   );

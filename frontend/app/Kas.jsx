@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Isian, Nota, Baris } from './ui';
+import { Isian, Nota, Baris, NotaKosong } from './ui';
 import { angka, kirim, rp } from './lib';
 
 const KATEGORI = {
@@ -49,19 +49,22 @@ export default function Kas({ kas, setKas }) {
   }
 
   return (
-    <div className="dua">
-      <div>
-        {galat && <p className="galat" role="alert">{galat}</p>}
+    <div className="tu-grid-two">
+      <div className="tu-stack">
+        {galat && <p className="tu-alert" role="alert">{galat}</p>}
         <form onSubmit={tambah}>
-          <fieldset className="bagian">
-            <legend>Catat uang masuk atau keluar</legend>
-            <div className="pilih" role="group" aria-label="Jenis catatan">
+          <fieldset className="tu-card">
+            <div className="tu-card-head">
+              <legend className="tu-legend">Catat uang masuk atau keluar</legend>
+            </div>
+            <p className="tu-help">Catat setiap penjualan dan belanja harian agar arus kas usaha selalu terpantau.</p>
+            <div className="tu-segment" role="group" aria-label="Jenis catatan">
               <button type="button" className={f.jenis === 'MASUK' ? 'on masuk' : ''} onClick={() => ubahJenis('MASUK')}>Uang masuk</button>
               <button type="button" className={f.jenis === 'KELUAR' ? 'on keluar' : ''} onClick={() => ubahJenis('KELUAR')}>Uang keluar</button>
             </div>
-            <div className="baris atas">
+            <div className="tu-fields-2">
               <Isian label="Tanggal" type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
-              <label className="isian">
+              <label className="tu-field">
                 <span>Kategori</span>
                 <select value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
                   {KATEGORI[f.jenis].map((k) => <option key={k}>{k}</option>)}
@@ -70,31 +73,42 @@ export default function Kas({ kas, setKas }) {
               <Isian label="Jumlah (Rp)" type="number" inputMode="decimal" min="0" value={f.jumlah} onChange={(e) => setF({ ...f, jumlah: e.target.value })} />
               <Isian label="Keterangan (boleh kosong)" value={f.keterangan} onChange={(e) => setF({ ...f, keterangan: e.target.value })} />
             </div>
-            <button className="utama">Catat</button>
+            <div style={{ marginTop: 14 }}>
+              <button className="tu-btn-primary">Catat</button>
+            </div>
           </fieldset>
         </form>
 
-        <fieldset className="bagian">
-          <legend>Catatan bulan ini ({bulanIni.length})</legend>
-          <Isian label="Lihat bulan" type="month" value={bulan} onChange={(e) => e.target.value && setBulan(e.target.value)} />
-          {bulanIni.length === 0 && <p className="bantuan" style={{ marginTop: 10 }}>Belum ada catatan di bulan ini. Data tersimpan di perangkat ini.</p>}
-          <ul className="daftar" style={{ marginTop: 10 }}>
-            {bulanIni.map((t) => (
-              <li key={t.id}>
-                <span><b>{t.kategori}</b><small>{tgl(t.tanggal)}{t.keterangan ? ' · ' + t.keterangan : ''}</small></span>
-                <span className="aksi">
-                  <span className={`angka ${t.jenis === 'MASUK' ? 'plus' : 'minus'}`}>{t.jenis === 'MASUK' ? '+' : '-'}{rp(t.jumlah)}</span>
-                  <button type="button" className="hapus" onClick={() => setKas((l) => l.filter((x) => x.id !== t.id))} aria-label={`Hapus catatan ${t.kategori} ${tgl(t.tanggal)}`}>Hapus</button>
-                </span>
-              </li>
-            ))}
-          </ul>
+        <fieldset className="tu-card">
+          <div className="tu-card-head">
+            <legend className="tu-legend">
+              Catatan bulan ini
+              <span className="tu-badge-count">{bulanIni.length}</span>
+            </legend>
+          </div>
+          <div style={{ maxWidth: 220, marginTop: 10 }}>
+            <Isian label="Lihat bulan" type="month" value={bulan} onChange={(e) => e.target.value && setBulan(e.target.value)} />
+          </div>
+          {bulanIni.length === 0 && <p className="tu-help" style={{ marginTop: 12, marginBottom: 0 }}>Belum ada catatan di bulan ini. Data tersimpan di perangkat ini.</p>}
+          {bulanIni.length > 0 && (
+            <ul className="tu-list">
+              {bulanIni.map((t) => (
+                <li key={t.id}>
+                  <span className="tu-list-meta"><b>{t.kategori}</b><small>{tgl(t.tanggal)}{t.keterangan ? ' · ' + t.keterangan : ''}</small></span>
+                  <span className="tu-list-actions">
+                    <span className={`tu-amount ${t.jenis === 'MASUK' ? 'plus' : 'minus'}`}>{t.jenis === 'MASUK' ? '+' : '-'}{rp(t.jumlah)}</span>
+                    <button type="button" className="tu-btn-danger" onClick={() => setKas((l) => l.filter((x) => x.id !== t.id))} aria-label={`Hapus catatan ${t.kategori} ${tgl(t.tanggal)}`}>Hapus</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </fieldset>
       </div>
 
-      <div className="samping">
+      <div className="tu-sticky">
         {rekap ? (
-          <Nota judul={`Rekap ${rekap.bulan}`} stempel={rekap.saldo > 0 ? 'UNTUNG' : rekap.saldo < 0 ? 'RUGI' : 'IMPAS'}>
+          <Nota judul={`Rekap ${rekap.bulan}`} kicker="Buku Kas Bulanan" stempel={rekap.saldo > 0 ? 'UNTUNG' : rekap.saldo < 0 ? 'RUGI' : 'IMPAS'}>
             <Baris k="Uang masuk" v={rp(rekap.totalMasuk)} />
             <Baris k="Uang keluar" v={rp(rekap.totalKeluar)} />
             <hr />
@@ -102,16 +116,16 @@ export default function Kas({ kas, setKas }) {
             {rekap.pengeluaranPerKategori.length > 0 && (
               <>
                 <hr />
-                <p className="subjudul">Uang keluar per kategori</p>
+                <p className="tu-subjudul">Uang keluar per kategori</p>
                 {rekap.pengeluaranPerKategori.map((k) => <Baris key={k.kategori} k={k.kategori} v={rp(k.total)} kecil />)}
               </>
             )}
             <hr />
-            <p className="subjudul">Saldo berjalan per hari</p>
+            <p className="tu-subjudul">Saldo berjalan per hari</p>
             {rekap.harian.map((h) => <Baris key={h.tanggal} k={tgl(h.tanggal)} v={rp(h.saldo)} kecil />)}
           </Nota>
         ) : (
-          <p className="kosong">Catat setiap uang masuk dan keluar. Rekap bulanan muncul di sini seperti nota.</p>
+          <NotaKosong>Catat setiap uang masuk dan keluar. Rekap bulanan muncul di sini seperti nota.</NotaKosong>
         )}
       </div>
     </div>
