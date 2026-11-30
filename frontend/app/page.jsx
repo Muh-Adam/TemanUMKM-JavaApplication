@@ -29,6 +29,23 @@ const contoh = {
   nilai: '40',
 };
 
+const bagian = {
+  hpp: { label: 'Hitung HPP', judul: 'Ketahui modal setiap produk', deskripsi: 'Rinci bahan, tenaga, dan biaya produksi untuk menentukan harga jual yang sehat.', ikon: 'hpp' },
+  sim: { label: 'Simulasi bulanan', judul: 'Lihat gambaran usaha sebulan', deskripsi: 'Perkirakan omzet, biaya, keuntungan bersih, dan jumlah penjualan untuk balik modal.', ikon: 'sim' },
+  kas: { label: 'Buku kas', judul: 'Pantau uang masuk dan keluar', deskripsi: 'Catat transaksi harian dan lihat saldo berjalan dalam satu ringkasan.', ikon: 'kas' },
+  pegawai: { label: 'Pegawai', judul: 'Kelola biaya tenaga kerja', deskripsi: 'Hitung kebutuhan gaji bulanan untuk pegawai tetap, harian, dan paruh waktu.', ikon: 'pegawai' },
+  simpanan: { label: 'Simpanan', judul: 'Semua catatan usahamu', deskripsi: 'Buka produk tersimpan, tinjau perhitungan sebelumnya, atau ekspor data ke Excel.', ikon: 'simpanan' },
+};
+
+function Ikon({ nama, className = '' }) {
+  const umum = { width: 19, height: 19, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className };
+  if (nama === 'hpp') return <svg {...umum}><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8" /></svg>;
+  if (nama === 'sim') return <svg {...umum}><path d="M4 19V5m0 14h17" /><path d="M8 15v-4m5 4V8m5 7V5" /><path d="m7 8 5-3 4 1 4-3" /></svg>;
+  if (nama === 'kas') return <svg {...umum}><path d="M7 3h10l3 3v15H4V6l3-3Z" /><path d="M8 3v5h8V3M8 13h8m-8 4h5" /></svg>;
+  if (nama === 'pegawai') return <svg {...umum}><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20m1-12a3.5 3.5 0 0 1 0 6.7m2 1.1a5 5 0 0 1 3 4.2V20" /></svg>;
+  return <svg {...umum}><path d="M6 4.5h12a2 2 0 0 1 2 2v13l-4-2-4 2-4-2-4 2v-13a2 2 0 0 1 2-2Z" /><path d="M8 9h8m-8 4h5" /></svg>;
+}
+
 function PengaturanServer() {
   const [alamat, setAlamat] = useState('');
   const [tersimpan, setTersimpan] = useState(false);
@@ -192,24 +209,32 @@ export default function Home() {
           <div className="tu-brand-row">
             <span className="tu-brand-mark" aria-hidden="true">TU</span>
             <div>
+              <p className="tu-eyebrow">Ruang kendali usaha</p>
               <h1 className="tu-title">TemanUMKM</h1>
-              <p className="tu-subtitle">Berapa modal sebenarnya satu porsi daganganmu, dan berapa harga jual yang aman?</p>
+              <p className="tu-subtitle">Hitung dengan tenang. Jalankan usaha dengan lebih yakin.</p>
             </div>
           </div>
+          <p className="tu-topbar-note">Alat bantu praktis untuk keputusan usaha sehari-hari</p>
         </div>
       </header>
 
       <div className="tu-nav-wrap">
         <nav className="tu-nav" aria-label="Menu">
-          <button className={`tu-nav-btn${tab === 'hpp' ? ' aktif' : ''}`} onClick={() => { setTab('hpp'); setGalat(''); }}>Hitung modal per porsi</button>
-          <button className={`tu-nav-btn${tab === 'sim' ? ' aktif' : ''}`} onClick={() => { setTab('sim'); setGalat(''); }}>Untung rugi sebulan</button>
-          <button className={`tu-nav-btn${tab === 'kas' ? ' aktif' : ''}`} onClick={() => { setTab('kas'); setGalat(''); }}>Buku kas</button>
-          <button className={`tu-nav-btn${tab === 'pegawai' ? ' aktif' : ''}`} onClick={() => { setTab('pegawai'); setGalat(''); }}>Pegawai</button>
-          <button className={`tu-nav-btn${tab === 'simpanan' ? ' aktif' : ''}`} onClick={() => { setTab('simpanan'); setGalat(''); }}>Simpanan</button>
+          {Object.entries(bagian).map(([key, item]) => (
+            <button key={key} type="button" className={`tu-nav-btn${tab === key ? ' aktif' : ''}`} aria-current={tab === key ? 'page' : undefined} onClick={() => { setTab(key); setGalat(''); }}><Ikon nama={item.ikon} className="tu-nav-icon" /><span>{item.label}</span></button>
+          ))}
         </nav>
       </div>
 
       <main className="tu-main">
+        <div className="tu-section-head" aria-live="polite">
+          <div>
+            <p className="tu-eyebrow">TemanUMKM <span aria-hidden="true">/</span> {bagian[tab].label}</p>
+            <h2>{bagian[tab].judul}</h2>
+            <p>{bagian[tab].deskripsi}</p>
+          </div>
+          <span className="tu-local-pill"><Ikon nama="simpanan" className="tu-local-icon" />Catatan disimpan di perangkat ini</span>
+        </div>
         {galat && <p className="tu-alert" role="alert">{galat}</p>}
 
         {tab === 'hpp' ? (
