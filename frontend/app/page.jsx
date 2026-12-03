@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { angka, kirim, rp, useLokal } from './lib';
 import { Baris, Isian, Nota, NotaKosong } from './ui';
 import Kas from './Kas';
@@ -30,11 +31,11 @@ const contoh = {
 };
 
 const bagian = {
-  hpp: { label: 'Hitung HPP', judul: 'Ketahui modal setiap produk', deskripsi: 'Rinci bahan, tenaga, dan biaya produksi untuk menentukan harga jual yang sehat.', ikon: 'hpp' },
-  sim: { label: 'Simulasi bulanan', judul: 'Lihat gambaran usaha sebulan', deskripsi: 'Perkirakan omzet, biaya, keuntungan bersih, dan jumlah penjualan untuk balik modal.', ikon: 'sim' },
-  kas: { label: 'Buku kas', judul: 'Pantau uang masuk dan keluar', deskripsi: 'Catat transaksi harian dan lihat saldo berjalan dalam satu ringkasan.', ikon: 'kas' },
-  pegawai: { label: 'Pegawai', judul: 'Kelola biaya tenaga kerja', deskripsi: 'Hitung kebutuhan gaji bulanan untuk pegawai tetap, harian, dan paruh waktu.', ikon: 'pegawai' },
-  simpanan: { label: 'Simpanan', judul: 'Semua catatan usahamu', deskripsi: 'Buka produk tersimpan, tinjau perhitungan sebelumnya, atau ekspor data ke Excel.', ikon: 'simpanan' },
+  hpp: { label: 'Hitung HPP', judul: 'Ketahui modal setiap produk', deskripsi: 'Rinci bahan, tenaga, dan biaya produksi untuk menentukan harga jual yang sehat.', ikon: 'hpp', gambar: '/illustrations/hpp.svg' },
+  sim: { label: 'Simulasi bulanan', judul: 'Lihat gambaran usaha sebulan', deskripsi: 'Perkirakan omzet, biaya, keuntungan bersih, dan jumlah penjualan untuk balik modal.', ikon: 'sim', gambar: '/illustrations/simulasi.svg' },
+  kas: { label: 'Buku kas', judul: 'Pantau uang masuk dan keluar', deskripsi: 'Catat transaksi harian dan lihat saldo berjalan dalam satu ringkasan.', ikon: 'kas', gambar: '/illustrations/kas.svg' },
+  pegawai: { label: 'Pegawai', judul: 'Kelola biaya tenaga kerja', deskripsi: 'Hitung kebutuhan gaji bulanan untuk pegawai tetap, harian, dan paruh waktu.', ikon: 'pegawai', gambar: '/illustrations/pegawai.svg' },
+  simpanan: { label: 'Simpanan', judul: 'Semua catatan usahamu', deskripsi: 'Buka produk tersimpan, tinjau perhitungan sebelumnya, atau ekspor data ke Excel.', ikon: 'simpanan', gambar: '/illustrations/simpanan.svg' },
 };
 
 function Ikon({ nama, className = '' }) {
@@ -83,6 +84,7 @@ function Daftar({ judul, bantuan, kunci, colsClass, form, ubah, tambah, hapus, k
 
 export default function Home() {
   const [tab, setTab] = useState('hpp');
+  const [android, setAndroid] = useState(false);
   const [form, setForm] = useState(contoh);
   const [hasil, setHasil] = useState(null);
   const [sim, setSim] = useState({ hppPerPorsi: '', hargaJual: '', terjualPerBulan: '300', biayaTetapBulanan: '500000', gajiPegawai: '' });
@@ -94,6 +96,10 @@ export default function Home() {
   const [tersimpan, setTersimpan] = useState(false);
   const [galat, setGalat] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setAndroid(Capacitor.getPlatform() === 'android');
+  }, []);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const ubah = (k, i, f, v) => setForm((s) => ({ ...s, [k]: s[k].map((r, x) => (x === i ? { ...r, [f]: v } : r)) }));
@@ -174,11 +180,20 @@ export default function Home() {
   }
 
   return (
-    <div>
+    <div className={`tu-app${android ? ' tu-app-android' : ''}`}>
       <header className="tu-topbar">
         <div className="tu-topbar-inner">
           <div className="tu-brand-row">
-            <span className="tu-brand-mark" aria-hidden="true">TU</span>
+            <span className="tu-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M11 30 17 17c.7-1.6 2-2.5 3.8-2.5h23c1.8 0 3.1.9 3.9 2.5l5.8 13v21H11V30Z" fill="#FFF8E9" />
+                <path d="m10 31 6.5-15h31L54 31H10Z" fill="#EAB650" />
+                <path d="M16.5 16h7l-6.5 15H10l6.5-15Zm16.5 0h9l5.5 15h-9l-5.5-15Zm14 0h1.5l5.5 15h-7V16Z" fill="#F8E7C3" />
+                <path d="M11 31h42M27 39h11v12H27z" stroke="#174D3D" strokeWidth="3" strokeLinejoin="round" />
+                <circle cx="48" cy="12" r="8" fill="#F5C45F" />
+                <path d="M47 15c0-4 2-6 5-8m-5 8c-3-3-5-3-7-1 1 3 4 4 7 3m0-2c2-3 4-3 6-2-1 3-3 5-6 5" fill="#174D3D" />
+              </svg>
+            </span>
             <div>
               <p className="tu-eyebrow">Ruang kendali usaha</p>
               <h1 className="tu-title">TemanUMKM</h1>
@@ -199,12 +214,15 @@ export default function Home() {
 
       <main className="tu-main">
         <div className="tu-section-head" aria-live="polite">
-          <div>
+          <div className="tu-section-copy">
             <p className="tu-eyebrow">TemanUMKM <span aria-hidden="true">/</span> {bagian[tab].label}</p>
             <h2>{bagian[tab].judul}</h2>
             <p>{bagian[tab].deskripsi}</p>
           </div>
           <span className="tu-local-pill"><Ikon nama="simpanan" className="tu-local-icon" />Catatan disimpan di perangkat ini</span>
+          <div className="tu-section-art" aria-hidden="true">
+            <img src={bagian[tab].gambar} alt="" width="160" height="120" />
+          </div>
         </div>
         {galat && <p className="tu-alert" role="alert">{galat}</p>}
 

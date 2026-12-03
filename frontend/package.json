@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -H localhost",
     "build:static": "cross-env BUILD_TARGET=static next build",
-    "apk:sync": "npm run build:static && cap sync android"
+    "apk:sync": "npm run build:static && cap sync android && node scripts/install-android-icons.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",

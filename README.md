@@ -29,12 +29,11 @@ APK dapat dibuat tanpa URL backend dengan workflow **Build APK** di GitHub Actio
 
 ```powershell
 npm install
-npm run build:static
 npx cap add android
 npm run apk:sync
 ```
 
-Buka `frontend/android` di Android Studio dan build APK. Jika folder `android` sudah pernah dibuat, lewati perintah `npx cap add android`. Java backend tetap tersedia untuk mode web lokal di komputer.
+Buka `frontend/android` di Android Studio dan build APK. Jika folder `android` sudah pernah dibuat, lewati perintah `npx cap add android`. Perintah `apk:sync` juga memasang logo launcher Android. Java backend tetap tersedia untuk mode web lokal di komputer.
 
 ## Peta konsep OOP
 | Konsep | Lokasi |

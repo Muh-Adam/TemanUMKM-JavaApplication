@@ -7,9 +7,13 @@ const isi = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], 
 export const metadata = {
   title: 'TemanUMKM',
   description: 'Hitung modal per porsi, tentukan harga jual, dan cek untung bulanan usaha kecil.',
+  icons: {
+    icon: '/icon-192.png',
+    apple: '/icon-192.png',
+  },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1 };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#174d3d' };
 
 export default function RootLayout({ children }) {
   return (
