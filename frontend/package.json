@@ -3,15 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0",
+    "dev": "next dev -H localhost",
     "build": "next build",
-    "start": "next start -H 0.0.0.0",
+    "start": "next start -H localhost",
     "build:static": "cross-env BUILD_TARGET=static next build",
     "apk:sync": "npm run build:static && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
     "@capacitor/core": "^6.1.2",
+    "@temanumkm/capacitor-local-backend": "file:local-plugins/capacitor-local-backend",
     "next": "14.2.15",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

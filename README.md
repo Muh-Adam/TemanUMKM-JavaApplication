@@ -2,19 +2,39 @@
 
 Simulator keuangan dan penentu HPP untuk UMKM (SDG 8). Backend Java (Spring Boot), frontend Next.js.
 
-## Menjalankan
-Butuh: JDK 17+, Maven, Node 18+.
+## Menjalankan secara lokal
+Butuh: JDK 17+, Maven, Node.js 18+, dan npm. Aplikasi berjalan di komputer ini; tidak perlu mengunggah frontend atau backend ke hosting.
 
-```bash
-# Terminal 1 - backend (port 8080)
-cd backend && mvn spring-boot:run
+Buka dua terminal dari folder proyek ini:
 
-# Terminal 2 - frontend (port 3000)
-cd frontend && npm install && npm run dev
+```powershell
+# Terminal 1 - backend
+Set-Location backend
+mvn spring-boot:run
 ```
-Laptop: buka http://localhost:3000
-HP (satu Wi-Fi dengan laptop): buka http://IP-LAPTOP:3000 (cek IP dengan `ipconfig` / `ifconfig`).
-HP hanya mengakses frontend; panggilan /api diteruskan ke backend lewat next.config.mjs.
+
+```powershell
+# Terminal 2 - frontend (npm install cukup sekali)
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Buka http://localhost:3000 di browser komputer. Frontend meneruskan panggilan API ke backend lokal di port 8080 melalui `next.config.mjs`. Backend dan frontend hanya menerima koneksi lokal. Catatan usaha disimpan di browser (localStorage).
+
+## Android tanpa backend komputer
+APK menjalankan perhitungan HPP, simulasi, kas, gaji, dan ekspor Excel langsung di perangkat melalui plugin Android native. APK tidak memerlukan backend Spring Boot, koneksi internet, atau komputer saat digunakan. Data tersimpan di penyimpanan aplikasi pada HP.
+
+APK dapat dibuat tanpa URL backend dengan workflow **Build APK** di GitHub Actions. Untuk build manual, siapkan Android Studio/SDK, lalu dari folder `frontend` jalankan:
+
+```powershell
+npm install
+npm run build:static
+npx cap add android
+npm run apk:sync
+```
+
+Buka `frontend/android` di Android Studio dan build APK. Jika folder `android` sudah pernah dibuat, lewati perintah `npx cap add android`. Java backend tetap tersedia untuk mode web lokal di komputer.
 
 ## Peta konsep OOP
 | Konsep | Lokasi |
@@ -26,28 +46,8 @@ HP hanya mengakses frontend; panggilan /api diteruskan ke backend lewat next.con
 | Interface | `strategi/StrategiHarga` diimplementasi `MarginPersen` dan `MarkupRupiah` |
 | Composition | `Produk` punya `List<BiayaItem>` |
 
-## Jadi APK (HP) dan web/PWA (laptop)
-Backend harus online karena APK hanya berisi tampilan.
-
-1. **Hosting backend.** Push repo ini ke GitHub. Di render.com buat *Web Service* dari repo, Root Directory `backend`, Runtime Docker. Catat URL-nya, misal `https://temanumkm-api.onrender.com`. (Paket gratis tidur saat sepi, request pertama bisa lambat.)
-2. **Set URL.** GitHub repo > Settings > Secrets and variables > Actions > tab Variables > buat `API_URL` berisi URL Render tadi (tanpa garis miring di akhir).
-3. **Bangun APK.** Tab Actions > *Build APK* > Run workflow. Setelah hijau, unduh artifact `TemanUMKM-apk`, kirim `app-debug.apk` ke HP, install (izinkan "sumber tidak dikenal").
-4. **Laptop.** Deploy folder `frontend` ke Vercel dengan env `NEXT_PUBLIC_API_URL` = URL Render. Buka di Chrome/Edge, klik ikon Install di address bar. Di HP, web yang sama bisa di-install lewat "Tambahkan ke layar utama".
-
-Build APK manual (butuh Android Studio): `cd frontend && npm install && npx cap add android && NEXT_PUBLIC_API_URL=https://... npm run apk:sync && npx cap open android`
-
-## Mode lokal (tanpa hosting, tanpa kartu kredit)
-Laptop dan HP harus satu Wi-Fi.
-
-1. Jalankan backend dan frontend di laptop (lihat bagian Menjalankan di atas).
-2. Izinkan port 8080 dan 3000 di firewall laptop (Windows: izinkan Java dan Node saat muncul pop-up).
-3. Cek IP laptop (`ipconfig` / `ifconfig`), misal `192.168.1.10`.
-4. Di HP, pilih salah satu:
-   - Browser: buka `http://192.168.1.10:3000` (bisa "Tambahkan ke layar utama").
-   - APK: bangun lewat GitHub Actions (kosongkan variabel `API_URL`), install, lalu isi "Alamat server" di bagian bawah halaman dengan `http://192.168.1.10:8080`.
-
 ## Fitur tambahan
 - **Simpanan:** produk dan riwayat perhitungan disimpan di perangkat (localStorage), bukan di server, supaya data tiap pengguna tidak tercampur. Konsekuensinya data tidak berpindah antar perangkat.
 - **Pegawai:** hierarki `Pegawai` (abstract) > `PegawaiTetap`, `PegawaiHarian`, `PegawaiParuhWaktu`, dihitung polymorphic oleh `PegawaiService`. Total gaji bisa dimasukkan ke simulasi bulanan.
-- **Ekspor Excel:** `Eksportir` (interface) > `XlsxEksportir` (Apache POI), 4 lembar. Endpoint `POST /api/export/xlsx`. Di APK dibuka lewat menu Bagikan (plugin Capacitor Filesystem dan Share).
+- **Ekspor Excel:** mode web menggunakan `Eksportir` (interface) > `XlsxEksportir` (Apache POI); mode Android membuat berkas `.xlsx` secara lokal dan membukanya lewat menu Bagikan.
 - **Buku kas:** `Transaksi` (abstract) > `Pemasukan`, `Pengeluaran` (`nilaiBersih()` positif/negatif), disusun dalam `BukuKas`; `KasService` membuat rekap bulanan (`POST /api/kas/rekap`). Ikut diekspor sebagai lembar "Kas".

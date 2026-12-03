@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { angka, kirim, rp, useLokal } from './lib';
 import { Baris, Isian, Nota, NotaKosong } from './ui';
 import Kas from './Kas';
@@ -44,35 +44,6 @@ function Ikon({ nama, className = '' }) {
   if (nama === 'kas') return <svg {...umum}><path d="M7 3h10l3 3v15H4V6l3-3Z" /><path d="M8 3v5h8V3M8 13h8m-8 4h5" /></svg>;
   if (nama === 'pegawai') return <svg {...umum}><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20m1-12a3.5 3.5 0 0 1 0 6.7m2 1.1a5 5 0 0 1 3 4.2V20" /></svg>;
   return <svg {...umum}><path d="M6 4.5h12a2 2 0 0 1 2 2v13l-4-2-4 2-4-2-4 2v-13a2 2 0 0 1 2-2Z" /><path d="M8 9h8m-8 4h5" /></svg>;
-}
-
-function PengaturanServer() {
-  const [alamat, setAlamat] = useState('');
-  const [tersimpan, setTersimpan] = useState(false);
-  useEffect(() => { try { setAlamat(localStorage.getItem('apiUrl') || ''); } catch {} }, []);
-  function simpan(e) {
-    e.preventDefault();
-    try { localStorage.setItem('apiUrl', alamat.trim()); setTersimpan(true); } catch {}
-  }
-  return (
-    <details className="tu-server">
-      <summary>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <rect x="2" y="3" width="20" height="7" rx="2" />
-          <rect x="2" y="14" width="20" height="7" rx="2" />
-          <path d="M6 6.5h.01M6 17.5h.01" />
-        </svg>
-        <span>Alamat server (untuk aplikasi HP)</span>
-      </summary>
-      <form onSubmit={simpan}>
-        <Isian label="Contoh: http://192.168.1.10:8080" value={alamat} onChange={(e) => { setAlamat(e.target.value); setTersimpan(false); }} placeholder="http://IP-LAPTOP:8080" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="tu-btn-dashed">Simpan</button>
-          {tersimpan && <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--profit)' }}>Tersimpan.</span>}
-        </div>
-      </form>
-    </details>
-  );
 }
 
 function Daftar({ judul, bantuan, kunci, colsClass, form, ubah, tambah, hapus, kolom }) {
@@ -348,8 +319,6 @@ export default function Home() {
         ) : (
           <Simpanan produk={produk} setProduk={setProduk} riwayat={riwayat} setRiwayat={setRiwayat} pegawai={pegawai} kas={kas} buka={bukaProduk} />
         )}
-
-        <PengaturanServer />
 
         <footer className="tu-footer">Mendukung SDG 8: pekerjaan layak dan pertumbuhan ekonomi. Harga yang sehat membuat usaha kecil bertahan.</footer>
       </main>

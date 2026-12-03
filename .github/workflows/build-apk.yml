@@ -17,8 +17,6 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npm run build:static
-        env:
-          NEXT_PUBLIC_API_URL: ${{ vars.API_URL }}
       - run: npx cap add android
       - run: npx cap sync android
       - run: chmod +x gradlew && ./gradlew assembleDebug

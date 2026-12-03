@@ -1,28 +1,25 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { TemanUMKMLokal } from '@temanumkm/capacitor-local-backend';
 
 export const rp = (n) => (n < 0 ? '-' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleString('id-ID');
 export const angka = (v) => (v === '' || v == null ? 0 : Number(v));
 
-// Alamat backend: pengaturan di aplikasi > env saat build > kosong (mode web, lewat proxy Next.js)
-export function basis() {
-  try {
-    return (localStorage.getItem('apiUrl') || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-  } catch {
-    return process.env.NEXT_PUBLIC_API_URL || '';
-  }
-}
-
 export async function kirim(path, body) {
-  const res = await fetch(basis() + '/api/' + path, {
+  if (Capacitor.isNativePlatform()) {
+    return TemanUMKMLokal.request({ path, body: JSON.stringify(body) });
+  }
+
+  const res = await fetch('/api/' + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.pesan || 'Server tidak terjangkau. Pastikan backend menyala dan alamat server di bagian bawah halaman sudah benar.');
+  if (!res.ok) throw new Error(data.pesan || 'Backend tidak terjangkau. Pastikan backend berjalan.');
   if (data.hppPerPorsi === undefined && data.pendapatan === undefined && data.totalBulanan === undefined && data.totalMasuk === undefined) {
-    throw new Error('Balasan server tidak dikenali. Alamat server belum diatur atau salah. Bangun ulang APK setelah variabel API_URL diisi.');
+    throw new Error('Respons backend tidak dikenali. Pastikan versi backend sesuai dengan aplikasi.');
   }
   return data;
 }
@@ -44,29 +41,22 @@ export function useLokal(kunci, awal) {
   return [nilai, setNilai];
 }
 
-/** Minta file .xlsx ke backend. Di web: diunduh. Di APK: dibuka lewat menu Bagikan (simpan/kirim). */
+/** Web meminta file .xlsx ke backend; APK membuatnya lokal lalu membagikannya. */
 export async function eksporExcel(payload) {
-  const res = await fetch(basis() + '/api/export/xlsx', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error('Gagal membuat file Excel. Cek koneksi ke server.');
-  const blob = await res.blob();
-
-  const { Capacitor } = await import('@capacitor/core');
   if (Capacitor.isNativePlatform()) {
+    const { base64 } = await TemanUMKMLokal.exportXlsx({ payload: JSON.stringify(payload) });
     const { Filesystem, Directory } = await import('@capacitor/filesystem');
     const { Share } = await import('@capacitor/share');
-    const data = await new Promise((ok, gagal) => {
-      const r = new FileReader();
-      r.onload = () => ok(String(r.result).split(',')[1]);
-      r.onerror = gagal;
-      r.readAsDataURL(blob);
-    });
-    const f = await Filesystem.writeFile({ path: 'TemanUMKM.xlsx', data, directory: Directory.Cache });
+    const f = await Filesystem.writeFile({ path: 'TemanUMKM.xlsx', data: base64, directory: Directory.Cache });
     await Share.share({ title: 'TemanUMKM.xlsx', url: f.uri });
   } else {
+    const res = await fetch('/api/export/xlsx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Gagal membuat file Excel. Pastikan backend berjalan.');
+    const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'TemanUMKM.xlsx';

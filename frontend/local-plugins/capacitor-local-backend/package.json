@@ -1,0 +1,21 @@
+{
+  "name": "@temanumkm/capacitor-local-backend",
+  "version": "1.0.0",
+  "description": "On-device Java calculations and Excel export for TemanUMKM",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "definitions.d.ts",
+  "files": [
+    "android",
+    "definitions.d.ts",
+    "index.js"
+  ],
+  "peerDependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

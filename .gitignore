@@ -6,6 +6,7 @@ frontend/node_modules/
 .next/
 frontend/.next/
 frontend/out/
+frontend/local-plugins/**/android/build/
 
 # Maven / Java build output
 target/
